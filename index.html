@@ -1,0 +1,862 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OFICIO Arequipa Prototipo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: left rail (title, role switch, how-to, event log) + one live phone. The phone runs both roles on shared state. */
+:root{
+  /* page chrome */
+  --bg:#eef2f7; --panel:#ffffff; --fg:#0f172a; --muted:#53647c; --line:#d5deea;
+  --brand:#1d4ed8; --brand-ink:#ffffff; --soft:#dbeafe; --accent:#84cc16;
+  /* app (phone screen stays light in both themes) */
+  --a-brand:#1d4ed8; --a-brand-dark:#1e3a8a; --a-accent:#84cc16; --a-ink:#0f172a;
+  --a-muted:#64748b; --a-line:#e2e8f0; --a-soft:#f1f5f9; --a-bg:#f8fafc;
+  --a-ok:#15803d; --a-warn:#b45309; --a-warnbg:#fef3c7; --a-danger:#dc2626; --a-brandsoft:#eff6ff;
+  --f-head:'Space Grotesk',Inter,system-ui,sans-serif; --f-body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a1120; --panel:#121b2e; --fg:#e6edf8; --muted:#97a6bf; --line:#23304a;
+  --brand:#7aa2ff; --brand-ink:#0a1120; --soft:#16264d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1120; --panel:#121b2e; --fg:#e6edf8; --muted:#97a6bf; --line:#23304a;
+  --brand:#7aa2ff; --brand-ink:#0a1120; --soft:#16264d; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 var(--f-body);
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"intro stage" "side stage";column-gap:64px;row-gap:28px;align-content:start}
+.intro{grid-area:intro;align-self:end}.stage{grid-area:stage;position:sticky;top:20px;align-self:start}.side{grid-area:side;align-self:start;min-width:0}
+@media (max-width:880px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stage" "side"}.stage{position:static;justify-self:center;width:100%;max-width:372px}}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:15px;letter-spacing:.01em;margin-bottom:14px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700}
+h1{font-family:var(--f-head);font-size:clamp(28px,4.4vw,42px);line-height:1.08;margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 22px;max-width:56ch}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctl-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--panel)}
+.seg button{font:inherit;font-weight:700;font-size:13px;border:0;background:none;color:var(--muted);padding:8px 18px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.ghost-btn{font:inherit;font-weight:600;font-size:13px;color:var(--muted);background:none;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
+.ghost-btn:hover,.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"]:hover{color:var(--brand-ink)}
+.wrap :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.side h2{font-family:var(--f-head);font-size:17px;margin:0 0 10px}
+.how{margin:0 0 26px;padding-left:20px;display:grid;gap:8px;color:var(--fg);max-width:60ch}
+.how li::marker{color:var(--brand);font-weight:700}
+.how span{color:var(--muted)}
+.log{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-width:60ch;overflow:hidden}
+.log li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;padding:8px 12px;font-size:12.5px;border-top:1px solid var(--line);align-items:baseline}
+.log li:first-child{border-top:0}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.log .who{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--brand)}
+.log .empty{display:block;color:var(--muted)}
+
+/* phone */
+.phone{width:min(100%,372px);height:704px;background:#0f172a;border-radius:46px;padding:11px;position:relative;
+  box-shadow:0 28px 56px -16px rgba(15,23,42,.38),0 0 0 1px rgba(15,23,42,.15)}
+.screen{width:100%;height:100%;background:var(--a-bg);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative;color:var(--a-ink);font:12px/1.4 var(--f-body)}
+.screen.onb-mode{background:linear-gradient(180deg,#1e3a8a 0%,#1d4ed8 52%,#f8fafc 52%)}
+.notch{width:96px;height:19px;background:#0f172a;border-radius:0 0 13px 13px;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:60}
+.sbar{height:30px;padding:8px 22px 0;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;flex:none;position:relative;z-index:20}
+.onb-mode .sbar{color:#fff}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.hbar{height:16px;flex:none;background:#fff;display:grid;place-items:center}
+.onb-mode .hbar{background:transparent}
+.hbar span{width:100px;height:4px;background:#cbd5e1;border-radius:4px}
+:where(.screen button){font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+:where(.screen input),:where(.screen textarea){font:inherit;color:inherit;border:0;outline:0;margin:0}
+.screen h2,.screen h3,.screen p{margin:0}
+.screen :focus-visible{outline:2px solid var(--a-brand);outline-offset:2px;border-radius:8px}
+.scroll{flex:1;min-height:0;overflow:auto}.pad{padding:12px 14px}
+
+/* onboarding */
+.onb{flex:1;display:flex;flex-direction:column;color:#fff}
+.onb-top{padding:20px 20px 14px}
+.onb-loc{display:inline-flex;background:rgba(255,255,255,.16);padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:14px}
+.onb h2{font-size:24px;line-height:1.12;margin-bottom:8px;letter-spacing:-.4px;font-family:var(--f-head)}
+.onb p{font-size:12px;color:#dbeafe}
+.onb-cards{padding:0 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.rc{display:block;width:100%;background:#fff;color:var(--a-ink);border-radius:20px;padding:16px;border:1px solid var(--a-line);box-shadow:0 8px 20px rgba(15,23,42,.07)}
+.rc.main{border:2px solid var(--a-accent);box-shadow:0 12px 26px rgba(15,23,42,.14)}
+.rc .rt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:26px}
+.rc .rtag{font-size:10px;font-weight:900;background:#ecfccb;color:#3f6212;padding:3px 9px;border-radius:10px}
+.rc.alt .rtag{background:var(--a-soft);color:#475569}
+.rc h3{font-size:16px;margin-bottom:3px}.rc .rs{display:block;font-size:12px;color:var(--a-muted);margin-bottom:10px}
+.rc .rgo{display:block;font-size:12px;font-weight:800;color:var(--a-brand)}
+
+/* map */
+.map{position:relative;flex:1;min-height:0;overflow:hidden;background-color:#e5e9ec;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.8) 2px,transparent 2px),linear-gradient(rgba(255,255,255,.8) 2px,transparent 2px),linear-gradient(45deg,rgba(203,213,225,.4) 25%,transparent 25%);
+  background-size:48px 48px,48px 48px,96px 96px}
+.river{position:absolute;top:-10px;left:14%;width:18px;height:72%;background:#bae6fd;transform:rotate(22deg);opacity:.75}
+.park{position:absolute;top:14%;right:7%;width:66px;height:50px;background:#bbf7d0;border-radius:14px;opacity:.7}
+.app-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;position:relative;z-index:15}
+.circle{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.1);border:1px solid #f1f5f9;flex:none;position:relative}
+.loc{background:#fff;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap}
+.pin{position:absolute;transform:translate(-50%,-100%);margin-top:-7px;background:var(--a-brand);color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 6px 14px rgba(29,78,216,.35);z-index:5}
+.pin::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--a-brand);border-bottom:0}
+.pin.pulse::before{content:"";position:absolute;left:50%;bottom:-13px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:rgba(29,78,216,.35);animation:pulse 1.8s ease-out infinite;z-index:-1}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3);opacity:0}}
+.tdot{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);background:#fff;border:2.5px solid var(--a-brand);border-radius:50%;display:grid;place-items:center;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,.15);z-index:4}
+.tpin{position:absolute;transform:translate(-50%,-50%);background:#0f172a;color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 6px 14px rgba(15,23,42,.35);z-index:6}
+.route{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.stat{background:var(--a-ok);color:#fff;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(21,128,61,.3);text-align:center}
+
+/* bottom sheet */
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:10px 16px 16px;box-shadow:0 -8px 25px rgba(15,23,42,.1);z-index:10;position:relative;flex:none}
+.handle{width:36px;height:4px;background:#cbd5e1;border-radius:4px;margin:0 auto 10px}
+.cats{display:flex;gap:6px;margin-bottom:10px}
+.chip{flex:1;background:var(--a-bg);border:1.5px solid var(--a-line);border-radius:12px;padding:7px 2px;text-align:center;font-size:10px;font-weight:700}
+.chip span{display:block;font-size:16px;margin-bottom:1px}
+.chip.sel{background:var(--a-brandsoft);border-color:var(--a-brand);color:var(--a-brand)}
+.lab{display:block;font-size:10px;font-weight:800;color:var(--a-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.lab.c{text-align:center}
+.field{display:block;background:var(--a-soft);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.field textarea,.field input{width:100%;background:transparent;font-size:12px;resize:none;display:block}
+.photo{display:inline-block;font-size:11px;font-weight:800;color:var(--a-brand);margin:-2px 0 8px 2px}
+.fare{display:flex;justify-content:space-between;align-items:center;background:var(--a-bg);border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.fbtn{background:#e2e8f0;font-weight:800;font-size:12px;padding:9px 12px;border-radius:9px}
+.fbtn:active{background:#cbd5e1}
+.fval{font-size:21px;font-weight:900;text-align:center;line-height:1.1}
+.meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--a-muted);margin-bottom:2px}
+.meta button{padding:5px 4px;border-radius:8px}.meta b{color:var(--a-ink)}
+.err{min-height:15px;font-size:11px;font-weight:700;color:var(--a-danger);padding:2px 4px}
+.cta{display:block;width:100%;background:var(--a-accent);color:#0f172a;text-align:center;padding:13px;border-radius:14px;font-size:13px;font-weight:900;box-shadow:0 4px 12px rgba(132,204,22,.38)}
+.cta:active{transform:scale(.99)}
+.cta.sm{padding:10px;font-size:12px;box-shadow:none}
+.cta.blue{background:var(--a-brand);color:#fff;box-shadow:none}
+.cta.soft{background:var(--a-soft);color:var(--a-brand);box-shadow:none;font-weight:800}
+.cta.danger{background:#fee2e2;color:#b91c1c;box-shadow:none}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.lnk{font-size:11px;font-weight:800;color:var(--a-brand);text-decoration:underline;padding:4px 2px}
+.center{display:block;margin:10px auto 0;text-align:center}
+.hint{font-size:11px;color:var(--a-muted);background:var(--a-soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+
+/* offers */
+.ostrip{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 8px 8px 12px;margin:0 12px 8px;box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:11px;position:relative;z-index:5}
+.raise{background:var(--a-ink);color:#fff;font-weight:800;font-size:11px;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.olist{flex:1;min-height:0;overflow:auto;padding:0 12px 12px;position:relative;z-index:5}
+.offer{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 8px 20px rgba(15,23,42,.12);border:1px solid var(--a-line);position:relative;overflow:hidden;animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.tbar{position:absolute;top:0;left:0;height:3.5px;background:var(--a-accent)}
+.tbar.alt{background:#3b82f6}
+.orow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.who{display:flex;gap:9px;align-items:center;min-width:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
+.av.lg{width:42px;height:42px;font-size:14px}
+.nm{font-size:12.5px;font-weight:900}.star{color:#d97706}.sm{font-size:10.5px;color:var(--a-muted)}
+.oprice{text-align:right;flex:none}.oprice .p{font-size:18px;font-weight:900}.oprice .p.good{color:var(--a-ok)}
+.oprice .d{font-size:9.5px;font-weight:800;color:var(--a-muted)}.oprice .d.good{color:var(--a-ok)}
+.me-tag{display:inline-block;font-size:9px;font-weight:900;background:var(--a-brandsoft);color:var(--a-brand);padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
+.note{background:var(--a-bg);border-radius:8px;padding:7px 9px;font-size:11px;color:#334155;margin-top:8px}
+.oact{display:flex;gap:8px;margin-top:10px}
+.decl{flex:1;background:var(--a-soft);color:#475569;text-align:center!important;padding:10px;border-radius:11px;font-size:12px;font-weight:800}
+.acc{flex:2;background:var(--a-accent);color:#0f172a;text-align:center!important;padding:10px;border-radius:11px;font-size:12px;font-weight:900}
+.searching{background:#fff;border-radius:18px;padding:20px 14px;text-align:center;box-shadow:0 8px 20px rgba(15,23,42,.1)}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid #dbeafe;border-top-color:var(--a-brand);margin:0 auto 10px;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.searching b{display:block;font-size:13px;margin-bottom:3px}.searching span{font-size:11px;color:var(--a-muted)}
+
+/* tracking */
+.segs{display:flex;gap:4px;margin-bottom:4px}.segs i{flex:1;height:4px;border-radius:2px;background:var(--a-line)}
+.segs i.done{background:var(--a-ok)}.segs i.cur{background:var(--a-accent)}
+.seglab{display:flex;gap:4px;margin-bottom:10px}.seglab span{flex:1;font-size:9.5px;color:var(--a-muted);text-align:center;font-weight:600}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.state{font-size:11px;color:var(--a-muted);margin-bottom:10px}.state strong{color:var(--a-ink)}
+.badgedot{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:var(--a-danger);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;font-style:normal}
+
+/* tech screens */
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--a-line);flex:none}
+.top2 strong{font-size:13px}
+.mode{display:flex;background:var(--a-soft);padding:3px;border-radius:20px;font-size:10.5px;font-weight:800}
+.mode button{padding:6px 11px;border-radius:16px;color:var(--a-muted)}
+.mode button.on{background:#fff;color:var(--a-ink);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.mode button.on.go{color:var(--a-ok)}
+.earn{font-size:11px;font-weight:800;background:#ecfccb;color:#3f6212;padding:6px 10px;border-radius:12px;white-space:nowrap}
+.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.listhead h2{font-size:15px}.filt{font-size:11px;font-weight:800;color:var(--a-brand);padding:4px}
+.job{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;border:1px solid var(--a-line);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.job.new{border-left:4px solid var(--a-accent)}
+.jtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.jp{font-size:16px}
+.badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#dbeafe;color:var(--a-brand)}
+.badge.urg{background:var(--a-warnbg);color:var(--a-warn)}.badge.fresh{background:#ecfccb;color:#3f6212}
+.jt{font-size:12.5px;font-weight:800;margin-bottom:3px}.jd{font-size:11px;color:var(--a-muted);margin-bottom:8px}
+.jmeta{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--a-muted);margin-bottom:8px}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:8px;margin-bottom:8px}
+.pill.wait{background:#dbeafe;color:var(--a-brand)}.pill.ok{background:#dcfce7;color:var(--a-ok)}.pill.no{background:#fee2e2;color:#b91c1c}.pill.cnt{background:var(--a-warnbg);color:var(--a-warn)}
+.empty{text-align:center;color:var(--a-muted);padding:40px 20px;font-size:12px}.empty b{display:block;color:var(--a-ink);font-size:14px;margin-bottom:4px}
+.sum{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--a-line)}
+.sum .st{font-size:12px;font-weight:800}.sum .ss{font-size:10.5px;color:var(--a-muted)}
+.card{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;border:1px solid var(--a-line);box-shadow:0 4px 15px rgba(0,0,0,.04)}
+.qrow{display:flex;gap:6px;margin-bottom:10px}
+.q{flex:1;background:var(--a-soft);border:1.5px solid transparent;border-radius:10px;padding:8px 6px;text-align:center!important;font-size:11px;font-weight:700}
+.q.on{background:#ecfccb;border-color:var(--a-accent);font-weight:800}
+.etas{display:flex;gap:6px;margin-bottom:10px}
+.wide{display:block;width:100%;background:var(--a-soft);border-radius:12px;padding:10px 11px;font-size:12px;margin-bottom:8px}
+.warn{font-size:10.5px;color:var(--a-warn);font-weight:700;margin:-2px 2px 8px}
+.big{text-align:center}.big .p{font-size:30px;font-weight:900;color:var(--a-ok)}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px}.row+.row{border-top:1px solid var(--a-line)}
+.rate{text-align:center}.rate .sub{font-size:12px;color:var(--a-muted);margin:2px 0 14px}.rate h2{font-size:20px;margin-top:6px}
+.okc{width:52px;height:52px;border-radius:50%;background:var(--a-ok);color:#fff;font-size:26px;display:grid;place-items:center;margin:8px auto 0}
+.tc{display:flex;align-items:center;gap:10px;text-align:left}.tc .oprice{margin-left:auto}
+.stars{display:flex;justify-content:center;gap:4px;margin-bottom:12px}
+.stars button{font-size:32px;line-height:1;color:#cbd5e1;padding:2px}.stars button.on{color:#f59e0b}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;justify-content:center}.tags .q{flex:none;padding:7px 12px}
+.cardtitle{font-size:14px;margin:6px 0 2px}.cardsub{font-size:11px;color:var(--a-muted)}
+.sentbox{text-align:center;padding:26px 8px 10px}.sentbox h2{font-size:17px;margin-bottom:6px}.sentbox p{font-size:12px;color:var(--a-muted);margin-bottom:14px}
+.sentbox .ico{font-size:34px;margin-bottom:8px}
+
+/* overlays */
+.mwrap{position:absolute;inset:30px 0 16px;z-index:40;display:flex}
+.scrim{position:absolute;inset:0;background:rgba(15,23,42,.5);width:100%;height:100%}
+.dpanel{position:relative;width:76%;background:#fff;padding:18px 16px;display:flex;flex-direction:column;gap:6px;border-radius:0 22px 22px 0;box-shadow:8px 0 30px rgba(15,23,42,.2)}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dhead b{display:block;font-size:14px}.dhead span{font-size:11px;color:var(--a-muted)}
+.ditem{padding:12px 10px;border-radius:12px;font-size:13px;font-weight:700;background:var(--a-bg)}
+.mwrap.bot{align-items:flex-end}
+.msheet{position:relative;width:100%;background:#fff;border-radius:24px 24px 0 0;padding:14px 16px 18px;max-height:78%;overflow:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mhead h3{font-size:15px}
+.mx{font-size:18px;padding:4px 8px}
+.mitem{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--a-line);font-size:12px}
+.mitem:first-of-type{border-top:0}.mitem small{display:block;color:var(--a-muted);font-size:10.5px}
+.mitem time{color:var(--a-muted);font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.safe{display:grid;gap:10px;font-size:12px}.safe div{background:var(--a-bg);padding:10px 12px;border-radius:12px}
+.chat{position:absolute;inset:30px 0 16px;z-index:40;background:#fff;display:flex;flex-direction:column}
+.chead{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--a-line);flex:none}
+.chead b{display:block;font-size:13px}.chead small{font-size:10.5px;color:var(--a-muted)}
+.clist{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:80%;padding:8px 11px;border-radius:14px;font-size:12px;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--a-brand);color:#fff;border-bottom-right-radius:4px}
+.msg.ot{align-self:flex-start;background:var(--a-soft);border-bottom-left-radius:4px}
+.cempty{font-size:11px;color:var(--a-muted);text-align:center;padding:6px 10px}
+.cquick{display:flex;gap:6px;padding:6px 14px;flex-wrap:wrap;flex:none}
+.cquick button{background:var(--a-brandsoft);color:var(--a-brand);font-size:11px;font-weight:700;padding:6px 10px;border-radius:12px}
+.cbar{display:flex;gap:8px;padding:8px 14px 10px;border-top:1px solid var(--a-line);flex:none}
+.cbar input{flex:1;background:var(--a-soft);border-radius:18px;padding:10px 14px;font-size:12px;min-width:0}
+.send{width:38px;height:38px;border-radius:50%;background:var(--a-accent);display:grid;place-items:center;color:#0f172a;font-size:14px;flex:none}
+.callbox{position:relative;width:100%;background:var(--a-ink);color:#fff;border-radius:24px 24px 0 0;padding:26px 16px 22px;text-align:center}
+.callbox .av{margin:0 auto 10px;width:56px;height:56px;font-size:18px}
+.callbox b{display:block;font-size:16px}.callbox span{font-size:12px;color:#94a3b8;display:block;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.hang{background:var(--a-danger);color:#fff;font-weight:800;font-size:13px;padding:12px 28px;border-radius:24px}
+#toast{position:absolute;left:12px;right:12px;top:36px;z-index:70;pointer-events:none}
+.toast{background:#0f172a;color:#fff;font-size:11.5px;font-weight:700;padding:9px 13px;border-radius:12px;box-shadow:0 8px 20px rgba(15,23,42,.3);animation:rise .25s ease-out;text-align:center}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <div class="brand"><span class="logo">O</span>OFICIO Arequipa</div>
+    <h1>Prototipo interactivo de la app</h1>
+    <p class="lead">Un solo teléfono con los dos roles. Lo que publica el cliente aparece en el radar del técnico, y las ofertas del técnico llegan al cliente para negociar, aceptar y seguir el servicio.</p>
+    <div class="controls">
+      <span class="ctl-label" id="viewlab">Ver como</span>
+      <div class="seg" role="group" aria-labelledby="viewlab">
+        <button id="rb-client" data-role="client" aria-pressed="false">Cliente</button>
+        <button id="rb-tech" data-role="tech" aria-pressed="false">Técnico</button>
+      </div>
+      <button class="ghost-btn" id="reset">Reiniciar demo</button>
+    </div>
+  </header>
+
+  <main class="stage" aria-label="Teléfono con la app">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="notch"></div>
+        <div class="sbar"><span>9:41</span><span>5G 100%</span></div>
+        <div id="app"></div>
+        <div class="hbar"><span></span></div>
+        <div id="ovl"></div>
+        <div id="toast" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <h2>Cómo probarlo</h2>
+    <ol class="how">
+      <li>En modo <b>Cliente</b>, elige un servicio, ajusta tu tarifa y toca <b>Buscar técnicos cercanos</b>.</li>
+      <li>Llegan ofertas de técnicos simulados. Si subes la tarifa, llegan más.</li>
+      <li>Cambia a modo <b>Técnico</b> para ofertar tú, como Carlos Mendoza, sobre la misma solicitud. También puedes ofertar en las otras solicitudes de la zona y negociar el precio.</li>
+      <li>Vuelve a <b>Cliente</b>, acepta una oferta y mira al técnico llegar en el mapa. Usa el chat y la llamada.</li>
+      <li>Al terminar el trabajo, califica el servicio y deja propina.</li>
+    </ol>
+    <h2>Registro de eventos</h2>
+    <ul class="log" id="log" aria-live="polite"></ul>
+  </aside>
+</div>
+
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'S/ '+Math.round(n);
+const r5=n=>Math.max(5,Math.round(n/5)*5);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const hhmm=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+const CATS=[
+  {id:'gas',icon:'🚰',name:'Gasfitería',ph:'Fuga de agua debajo del lavadero de cocina (sifón).',fare:100,mat:'Incluye cinta teflón y empaque de sifón nuevo.'},
+  {id:'ele',icon:'⚡',name:'Electricidad',ph:'Se baja la térmica cada vez que enciendo la lavadora.',fare:120,mat:'Incluye revisión del tablero y térmica de repuesto si hace falta.'},
+  {id:'cer',icon:'🔑',name:'Cerrajería',ph:'La cerradura de la puerta principal se trabó y no abre con llave.',fare:70,mat:'Llevo lubricante y llaves en blanco. Cambio de bombín aparte.'},
+  {id:'car',icon:'🪚',name:'Carpintería',ph:'Hay que reparar las bisagras de un closet empotrado.',fare:90,mat:'Incluye bisagras nuevas y ajuste de las puertas.'}
+];
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
+const AREAS=['Cercado','Yanahuara','Cayma','Cerro Colorado','Miraflores'];
+const URG=['Lo antes posible','Hoy','Mañana'];
+const PAY=['Efectivo / Yape','Efectivo','Yape / Plin'];
+const DUR=['30 a 60 min','1 a 2 horas','2 a 4 horas'];
+const ETAS=[10,20,30,45];
+const TAGS=['Puntual','Trabajo limpio','Buen trato','Buen precio'];
+const TIPS=[0,2,5,10];
+const FILTERS=['all','gas','ele','cer','car'];
+const ME={name:'Carlos Mendoza',ini:'CM',rating:4.9,jobs:48,bg:'#dbeafe',fg:'#1d4ed8'};
+const SIM=[
+  {id:'jr',name:'José Ramírez',ini:'JR',rating:4.7,jobs:19,eta:35,mult:1.10,delay:3500,note:'Llevo mis herramientas. Materiales aparte si hacen falta.',bg:'#f3e8ff',fg:'#7e22ce'},
+  {id:'mc',name:'Mariela Condori',ini:'MC',rating:4.6,jobs:12,eta:15,mult:0.95,delay:7000,note:'Puedo ir ahora mismo. Garantía de 15 días en el trabajo.',bg:'#dcfce7',fg:'#15803d'},
+  {id:'lh',name:'Luis Huamán',ini:'LH',rating:4.8,jobs:31,eta:25,mult:1.00,delay:11000,note:'Trabajo limpio y con boleta. Llego con repuestos básicos.',bg:'#e0f2fe',fg:'#0369a1'}
+];
+const EXTRA=[
+  {id:'rc',name:'Rubén Cáceres',ini:'RC',rating:4.9,jobs:64,eta:18,note:'Acepto tu tarifa y salgo de inmediato.',bg:'#fee2e2',fg:'#b91c1c'},
+  {id:'ap',name:'Ana Paredes',ini:'AP',rating:4.8,jobs:27,eta:22,note:'Disponible en este momento.',bg:'#ffedd5',fg:'#c2410c'}
+];
+const SEED=[
+  {id:'s1',cat:'gas',title:'Cambio de mezcladora de ducha',desc:'La mezcladora gotea y no cierra. Ya tengo la pieza nueva.',fare:75,area:'Yanahuara',km:2.4,ago:'Hoy',photo:true,urgent:false,client:'Verónica P.'},
+  {id:'s2',cat:'ele',title:'La térmica se baja con la lavadora',desc:'Salta la térmica general cada vez que la enciendo.',fare:120,area:'Cayma',km:3.1,ago:'Hace 6 min',photo:false,urgent:true,client:'Marco A.'},
+  {id:'s3',cat:'cer',title:'Cerradura trabada en puerta principal',desc:'La llave entra pero no gira. Necesito entrar a casa hoy.',fare:70,area:'Cercado',km:0.9,ago:'Hace 1 min',photo:true,urgent:true,client:'Daniela R.'},
+  {id:'s4',cat:'car',title:'Reparar bisagras de closet',desc:'Dos puertas del closet no cierran bien.',fare:90,area:'Cerro Colorado',km:4.6,ago:'Hoy',photo:false,urgent:false,client:'Jorge T.'}
+];
+const TRAVEL=8000, OFFER_MS=60000;
+const ROUTE=[[12,24],[12,46],[46,46],[46,62],[72,62]];
+const SEG=ROUTE.slice(1).map((p,i)=>Math.hypot(p[0]-ROUTE[i][0],p[1]-ROUTE[i][1]));
+const LEN=SEG.reduce((a,b)=>a+b,0);
+function pt(p){let d=p*LEN;for(let i=0;i<SEG.length;i++){if(d<=SEG[i]||i===SEG.length-1){const t=SEG[i]?Math.min(1,d/SEG[i]):1,a=ROUTE[i],b=ROUTE[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}d-=SEG[i]}return ROUTE[ROUTE.length-1]}
+
+let S,timers=[],toastT;
+function fresh(){return{
+  role:null,
+  draft:{cat:'gas',desc:CATS[0].ph,fare:100,urgency:0,pay:0,area:0,photo:true,touched:false,fareTouched:false},
+  request:null,offers:[],extras:0,
+  job:null,chat:[],seen:{c:0,t:0},
+  jobs:SEED.map(j=>({...j})),online:true,filter:'all',
+  myOffers:{},t:{screen:'radar',jobId:null,bid:null},
+  history:[],earnings:{total:0,count:0,list:[]},
+  rate:{stars:5,tip:0,tags:[]},
+  ui:{drawer:false,modal:null,chat:false,call:null},
+  log:[],lastKey:''
+}}
+S=fresh();
+function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id}
+
+/* ---------- derived ---------- */
+function clientScreen(){
+  const j=S.job;
+  if(j&&j.origin==='mine'){if(j.stage<4)return'track';if(!j.clientDone)return'rate'}
+  if(S.request&&S.request.status==='searching')return'offers';
+  return'home';
+}
+function requestAsJob(){
+  const r=S.request;if(!r||r.status!=='searching')return null;
+  return{id:'req',cat:r.cat,title:r.title,desc:r.desc,fare:r.fare,area:AREAS[r.area],km:1.2,ago:'Ahora',photo:r.photo,urgent:r.urgency===0,mine:true,client:'Cliente'};
+}
+function findJob(id){return id==='req'?requestAsJob():S.jobs.find(j=>j.id===id)||null}
+function techScreen(){
+  const j=S.job;
+  if(j&&j.byMe&&!j.techDone)return j.stage<4?'job':'techdone';
+  if((S.t.screen==='bid'||S.t.screen==='sent')&&!findJob(S.t.jobId))S.t.screen='radar';
+  return S.t.screen;
+}
+function feed(){
+  let list=S.jobs.slice();
+  const rj=requestAsJob();if(rj)list.unshift(rj);
+  if(S.filter!=='all')list=list.filter(j=>j.cat===S.filter);
+  return list;
+}
+function prog(){const j=S.job;if(!j||j.stage===0)return 0;if(j.stage===1)return Math.min(1,(Date.now()-j.t1)/TRAVEL);return 1}
+function etaMin(){const j=S.job;if(!j)return 0;const p=prog();return p>=1?0:Math.max(1,Math.ceil(j.eta*(1-p)))}
+function unread(v){return S.chat.slice(S.seen[v]).filter(m=>m.from!==v).length}
+const first=n=>String(n).split(' ')[0];
+
+/* ---------- log / toast ---------- */
+function log(msg,who){
+  who=who||'both';
+  S.log.unshift({t:hhmm(),msg,who});S.log.length=Math.min(S.log.length,30);
+  const cur=S.role==='client'?'c':S.role==='tech'?'t':null;
+  if(cur&&(who==='both'||who===cur))toast(msg);
+  renderLog();
+}
+function toast(m){const el=$('#toast');el.innerHTML='<div class="toast">'+esc(m)+'</div>';clearTimeout(toastT);toastT=setTimeout(()=>{el.innerHTML=''},2600)}
+function renderLog(){
+  const el=$('#log');
+  el.innerHTML=S.log.length?S.log.slice(0,8).map(e=>'<li><time>'+e.t+'</time><span class="who">'+(e.who==='c'?'Cliente':e.who==='t'?'Técnico':'App')+'</span><span>'+esc(e.msg)+'</span></li>').join(''):'<li><span class="empty">Todavía no hay eventos. Elige un rol en el teléfono para empezar.</span></li>';
+}
+
+/* ---------- shared bits ---------- */
+function segs(stage){
+  return '<div class="segs">'+[0,1,2,3].map(i=>'<i class="'+(i<stage?'done':i===stage?'cur':'')+'"></i>').join('')+'</div><div class="seglab"><span>Confirmado</span><span>En camino</span><span>Llegó</span><span>Trabajo</span></div>';
+}
+function mapBase(){return '<div class="river"></div><div class="park"></div>'}
+function fareBox(valHtml,minus,plus,act){
+  return '<div class="fare"><button class="fbtn" data-act="'+act+'" data-arg="-'+minus+'" aria-label="Bajar '+minus+' soles">− '+minus+'</button><div>'+valHtml+'</div><button class="fbtn" data-act="'+act+'" data-arg="'+plus+'" aria-label="Subir '+plus+' soles">+ '+plus+'</button></div>';
+}
+
+/* ---------- views ---------- */
+function vRole(){return `<div class="onb">
+  <div class="onb-top"><div class="onb-loc">📍 Arequipa, Perú</div>
+    <h2>Tu técnico ideal,<br>al precio que acuerdes.</h2>
+    <p>Publica tu avería, propón tu tarifa y elige entre técnicos verificados cerca de ti.</p></div>
+  <div class="onb-cards">
+    <button class="rc main" data-act="role" data-arg="client"><span class="rt"><span>🏠</span><span class="rtag">CLIENTE</span></span><h3>Necesito un técnico</h3><span class="rs">Gasfitería, electricidad, cerrajería y más en minutos.</span><span class="cta" style="box-shadow:none">Pedir un servicio →</span></button>
+    <button class="rc alt" data-act="role" data-arg="tech"><span class="rt"><span>🧰</span><span class="rtag">ESPECIALISTA</span></span><h3>Soy técnico / oficio</h3><span class="rs">Recibe alertas de trabajos cercanos y envía tu oferta.</span><span class="rgo">Ingresar al modo técnico →</span></button>
+  </div></div>`}
+
+function vHome(){
+  const d=S.draft;
+  return `<div class="map">${mapBase()}
+    <div class="app-top"><button class="circle" data-act="drawer" aria-label="Menú">☰</button>
+      <button class="loc" data-act="area" aria-label="Cambiar zona">📍 ${AREAS[d.area]}, Arequipa</button>
+      <button class="circle" data-act="modal" data-arg="notifs" aria-label="Notificaciones">🔔</button></div>
+    <span class="tdot" style="left:20%;top:38%">🔧</span><span class="tdot" style="left:80%;top:34%">🔧</span><span class="tdot" style="left:34%;top:76%">🔧</span>
+    <div class="pin pulse" style="left:55%;top:58%">📍 Mi domicilio</div></div>
+  <div class="sheet"><div class="handle"></div>
+    <div class="cats">${CATS.map(c=>`<button class="chip ${c.id===d.cat?'sel':''}" data-act="cat" data-arg="${c.id}"><span>${c.icon}</span>${c.name}</button>`).join('')}</div>
+    <label class="field"><span class="lab">¿Qué necesitas reparar?</span><textarea id="desc" rows="2" maxlength="160" data-in="desc">${esc(d.desc)}</textarea></label>
+    <button class="photo" data-act="photo">${d.photo?'📷 1 foto adjunta · Quitar':'📷 Agregar foto'}</button>
+    ${fareBox(`<span class="lab c" style="margin:0">Ofrece tu tarifa</span><div class="fval">${money(d.fare)}</div>`,10,10,'fare')}
+    <div class="meta"><button data-act="urg">⚡ Urgencia: <b>${URG[d.urgency]}</b></button><button data-act="pay">💳 ${PAY[d.pay]}</button></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="cta" data-act="post">Buscar técnicos cercanos</button></div>`;
+}
+
+function offerCard(o,i){
+  const r=S.request,diff=Math.round((o.price-r.fare)/r.fare*100);
+  const pct=Math.max(0,(o.exp-Date.now())/o.dur*100);
+  const dt=diff===0?'= tu oferta':(diff<0?diff+'% tu oferta':'+'+diff+'% tu oferta');
+  return `<article class="offer"><div class="tbar ${i===0?'':'alt'}" data-exp="${o.exp}" data-dur="${o.dur}" style="width:${pct}%"></div>
+    <div class="orow"><div class="who"><span class="av" style="background:${o.bg};color:${o.fg}">${o.ini}</span><div><div class="nm">${esc(o.name)} <span class="star">★ ${o.rating.toFixed(1)}</span>${o.byMe?'<span class="me-tag">TU OFERTA</span>':''}</div><div class="sm">${o.jobs} trabajos · Llega en ${o.eta} min</div></div></div>
+    <div class="oprice"><div class="p ${diff<0?'good':''}">${money(o.price)}</div><div class="d ${diff<0?'good':''}">${dt}</div></div></div>
+    ${o.note?`<div class="note">“${esc(o.note)}”</div>`:''}
+    <div class="oact"><button class="decl" data-act="decline" data-arg="${o.id}">Rechazar</button><button class="acc" data-act="accept" data-arg="${o.id}">Aceptar ${money(o.price)}</button></div></article>`;
+}
+function vOffers(){
+  const r=S.request,n=S.offers.length,sorted=S.offers.slice().sort((a,b)=>a.price-b.price||a.exp-b.exp);
+  return `<div class="map" style="display:flex;flex-direction:column">${mapBase()}
+    <div class="app-top"><div class="stat" style="background:#0f172a;box-shadow:none">${n?n+(n===1?' técnico ofertando':' técnicos ofertando'):'Buscando técnicos…'}</div>
+      <button class="loc" style="color:var(--a-danger)" data-act="cancelReq">Cancelar</button></div>
+    <div class="ostrip"><div><b>${catOf(r.cat).name}</b> · ${money(r.fare)} · ${AREAS[r.area]}</div><button class="raise" data-act="raise">Subir S/ 10</button></div>
+    <div class="olist">${n?sorted.map(offerCard).join(''):`<div class="searching"><div class="spin"></div><b>Avisando a técnicos cercanos</b><span>Las ofertas aparecen aquí. Puedes subir tu tarifa para recibir más.</span></div>`}
+    ${n&&!S.offers.some(o=>o.byMe)?'<p class="hint" style="background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.08)">Para ofertar tú como técnico, cambia a modo Técnico. <button class="lnk" data-act="swap">Cambiar ahora</button></p>':''}</div></div>`;
+}
+
+function vTrack(){
+  const j=S.job,t=j.tech,st=j.stage,p=prog(),[x,y]=pt(p);
+  const pill=['✓ Servicio confirmado','Técnico en camino · <span id="etaTxt">'+etaMin()+' min</span>','Técnico llegó a tu domicilio','Trabajo en curso'][st];
+  const stateTxt=['Preparando la salida','Técnico dirigiéndose al domicilio','Técnico en la puerta','Trabajando en tu solicitud'][st];
+  const u=unread('c');
+  return `<div class="map">${mapBase()}
+    <div class="app-top"><span class="circle" style="visibility:hidden"></span><div class="stat">${pill}</div><button class="circle" data-act="modal" data-arg="safety" aria-label="Seguridad">🛡️</button></div>
+    <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${ROUTE.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#1d4ed8" stroke-opacity=".8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="pin" style="left:${ROUTE[ROUTE.length-1][0]}%;top:${ROUTE[ROUTE.length-1][1]}%">🏠 Tu casa</div>
+    <div class="tpin" id="tpin" style="left:${x}%;top:${y}%">🔧 <span id="tlabel">${first(t.name)} · ${(1.2*(1-p)).toFixed(1)} km</span></div></div>
+  <div class="sheet"><div class="handle"></div>
+    <div class="trow"><div class="who"><span class="av lg" style="background:${t.bg};color:${t.fg}">${t.ini}</span><div><div class="nm" style="font-size:13px">${esc(t.name)}</div><div class="sm" style="color:var(--a-ok);font-weight:700">★ ${t.rating.toFixed(1)} · DNI y antecedentes verificados</div></div></div>
+      <div class="oprice"><div class="p" style="font-size:16px">${money(j.price)}</div><div class="d">Acordado</div></div></div>
+    ${segs(st)}
+    <div class="state">Estado actual: <strong>${stateTxt}</strong></div>
+    <div class="row2"><button class="cta blue" style="position:relative" data-act="chat">💬 Chat${u?'<em class="badgedot">'+u+'</em>':''}</button><button class="cta" data-act="call">📞 Llamar</button></div>
+    ${j.byMe?`<p class="hint">Tú eres ${esc(first(t.name))} en el modo Técnico. <button class="lnk" data-act="swap">Cambiar a modo Técnico</button> para avanzar el servicio.</p>`:''}
+    ${st<=1?'<button class="lnk center" data-act="cancelJob">Cancelar servicio</button>':''}</div>`;
+}
+
+function vRate(){
+  const j=S.job,r=S.rate,total=j.price+r.tip,t=j.tech;
+  return `<div class="scroll pad rate"><div class="okc">✓</div><h2>¡Servicio completado!</h2><p class="sub">${esc(j.title)}</p>
+    <div class="card tc"><span class="av lg" style="background:${t.bg};color:${t.fg}">${t.ini}</span><div><b>${esc(t.name)}</b><div class="sm">★ ${t.rating.toFixed(1)} · ${t.jobs+1} trabajos</div></div>
+      <div class="oprice"><div class="p">${money(total)}</div><div class="d">${r.tip?'con S/ '+r.tip+' de propina':'Pago: '+PAY[S.request?S.request.pay:0]}</div></div></div>
+    <span class="lab c">¿Cómo fue el servicio?</span>
+    <div class="stars" role="radiogroup" aria-label="Calificación">${[1,2,3,4,5].map(n=>`<button class="${n<=r.stars?'on':''}" role="radio" aria-checked="${n===r.stars}" aria-label="${n} ${n===1?'estrella':'estrellas'}" data-act="star" data-arg="${n}">★</button>`).join('')}</div>
+    <div class="tags">${TAGS.map(t2=>`<button class="q ${r.tags.includes(t2)?'on':''}" data-act="tag" data-arg="${t2}">${t2}</button>`).join('')}</div>
+    <span class="lab c">Propina para el técnico</span>
+    <div class="tags">${TIPS.map(n=>`<button class="q ${r.tip===n?'on':''}" data-act="tip" data-arg="${n}">${n?'S/ '+n:'Sin propina'}</button>`).join('')}</div>
+    <button class="cta" data-act="rateSubmit">Enviar calificación</button></div>`;
+}
+
+function jobCard(j){
+  const mo=S.myOffers[j.id];
+  const st=mo?({waiting:['wait','Oferta enviada · '+money(mo.price)],counter:['cnt','Contraoferta del cliente: '+money(mo.counter)],rejected:['no','El cliente eligió otra oferta'],declined:['no','El cliente rechazó tu oferta'],expired:['no','Tu oferta venció'],lost:['no','El cliente eligió a otro técnico']})[mo.status]:null;
+  return `<article class="job ${j.mine?'new':''}"><div class="jtop"><span class="badge ${j.mine?'fresh':j.urgent?'urg':''}">${j.mine?'Nueva · ':j.urgent?'🔥 Urgente · ':''}${j.ago}</span><strong class="jp">${money(j.fare)}</strong></div>
+    <div class="jt">${esc(j.title)}</div><p class="jd">${esc(j.desc)}</p>
+    <div class="jmeta"><span>📍 ${j.area} (a ${j.km.toFixed(1)} km)</span><span>${j.photo?'📷 Con foto':'Sin foto'}</span></div>
+    ${st?`<span class="pill ${st[0]}">${st[1]}</span>`:''}
+    <button class="cta ${mo?'soft':'sm'}" data-act="bid" data-arg="${j.id}">${mo?'Ver mi oferta':'Hacer una oferta →'}</button></article>`;
+}
+function vRadar(){
+  const list=feed(),fl=S.filter==='all'?'Todas':catOf(S.filter).name;
+  return `<div class="top2"><button class="circle" data-act="drawer" aria-label="Menú">☰</button>
+    <div class="mode"><button class="${!S.online?'on':''}" data-act="online" data-arg="0">Ocupado</button><button class="${S.online?'on go':''}" data-act="online" data-arg="1">● Disponible</button></div>
+    <span class="earn" title="Ganado hoy">${money(S.earnings.total)}</span></div>
+  <div class="scroll pad" style="background:#f1f5f9">
+    <div class="listhead"><h2>Solicitudes en tu zona (${S.online?list.length:0})</h2><button class="filt" data-act="filter">${fl} ▾</button></div>
+    ${!S.online?'<div class="empty"><b>Estás en modo Ocupado</b>Activa Disponible para recibir solicitudes cercanas.</div>':list.length?list.map(jobCard).join(''):'<div class="empty"><b>Sin solicitudes</b>No hay pedidos de esta categoría cerca de ti ahora.</div>'}
+  </div>`;
+}
+
+function vBid(){
+  const j=findJob(S.t.jobId),b=S.t.bid,comp=r5(j.fare*.9);
+  return `<div class="top2"><button class="circle" data-act="toRadar" aria-label="Volver">←</button><strong>Enviar propuesta</strong><span class="circle" style="visibility:hidden"></span></div>
+  <div class="scroll pad" style="background:#f1f5f9">
+    <div class="sum"><div><div class="st">${esc(j.title)}</div><div class="ss">📍 ${j.area} · Oferta del cliente: ${money(j.fare)}</div></div><span>${j.photo?'📷':''}</span></div>
+    <div class="card">
+      <span class="lab">Tu precio por el servicio (S/)</span>
+      ${fareBox(`<div class="fval" style="color:var(--a-ok)">${money(b.price)}</div>`,5,5,'bidp')}
+      ${b.price>j.fare?`<p class="warn">Superas la oferta del cliente en ${money(b.price-j.fare)}. Puede pedirte bajar el precio.</p>`:''}
+      <div class="qrow"><button class="q ${b.price===comp?'on':''}" data-act="bidq" data-arg="comp">${money(comp)} (Competitivo)</button><button class="q ${b.price===j.fare?'on':''}" data-act="bidq" data-arg="match">${money(j.fare)} (Igualar)</button></div>
+      <span class="lab">Llegada en</span>
+      <div class="etas">${ETAS.map(m=>`<button class="q ${b.eta===m?'on':''}" data-act="eta" data-arg="${m}">${m} min</button>`).join('')}</div>
+      <span class="lab">Duración del trabajo</span>
+      <button class="wide" data-act="dur">${DUR[b.dur]} ▾</button>
+      <label class="field"><span class="lab">Materiales incluidos</span><input id="mat" data-in="mat" maxlength="90" value="${esc(b.materials)}"></label>
+      <button class="cta" data-act="sendBid">${S.myOffers[j.id]?'Actualizar oferta por ':'Enviar oferta por '}${money(b.price)} →</button>
+    </div></div>`;
+}
+
+function vSent(){
+  const j=findJob(S.t.jobId),mo=S.myOffers[j.id];
+  const isReq=j.id==='req';
+  let ico,h,p,btns='';
+  const back='<button class="cta soft" data-act="toRadar">Volver al radar</button>';
+  switch(mo.status){
+    case'waiting':
+      ico='<div class="spin" style="margin-bottom:14px"></div>';h='Oferta enviada · '+money(mo.price);
+      p=isReq?'El cliente ya la ve en su pantalla. Cambia a modo Cliente para aceptarla o rechazarla.':'Esperando la respuesta del cliente…';
+      btns=(isReq?'<button class="cta blue" data-act="role" data-arg="client">Ver como cliente</button><div style="height:8px"></div><button class="cta soft" data-act="editBid">Editar oferta</button><div style="height:8px"></div>':'')+back;break;
+    case'counter':
+      ico='<div class="ico">🤝</div>';h='El cliente propone '+money(mo.counter);p='Tu oferta fue '+money(mo.price)+'. Puedes aceptar su precio o dejar la solicitud.';
+      btns='<div class="row2"><button class="cta danger" data-act="counterNo">Rechazar</button><button class="cta" data-act="counterYes">Aceptar '+money(mo.counter)+'</button></div>';break;
+    case'rejected':case'lost':
+      ico='<div class="ico">😕</div>';h='El cliente eligió otra oferta';p='Tu propuesta de '+money(mo.price)+' no fue la elegida. Sigue ofertando en otras solicitudes.';btns=back;break;
+    case'declined':
+      ico='<div class="ico">✋</div>';h='El cliente rechazó tu oferta';p='Puedes enviar una nueva propuesta si la solicitud sigue abierta.';btns='<button class="cta blue" data-act="editBid">Enviar nueva oferta</button><div style="height:8px"></div>'+back;break;
+    default:
+      ico='<div class="ico">⏱️</div>';h='Tu oferta venció';p='Las ofertas duran 60 segundos. Puedes enviar otra mientras la solicitud siga abierta.';btns='<button class="cta blue" data-act="editBid">Enviar nueva oferta</button><div style="height:8px"></div>'+back;
+  }
+  return `<div class="top2"><button class="circle" data-act="toRadar" aria-label="Volver">←</button><strong>Mi oferta</strong><span class="circle" style="visibility:hidden"></span></div>
+  <div class="scroll pad" style="background:#f1f5f9"><div class="sum"><div><div class="st">${esc(j.title)}</div><div class="ss">📍 ${j.area} · Oferta del cliente: ${money(j.fare)}</div></div></div>
+    <div class="card sentbox">${ico}<h2>${h}</h2><p>${p}</p>${btns}</div></div>`;
+}
+
+function vJob(){
+  const j=S.job,st=j.stage,u=unread('t');
+  const btn=[['1','Salir hacia el domicilio'],['2','Llegué al domicilio'],['3','Iniciar trabajo'],['4','Finalizar y cobrar '+money(j.price)]][st];
+  const who=j.origin==='mine'?'Cliente de OFICIO':j.client;
+  const stTxt=['Aceptado. Sal cuando estés listo','En camino al domicilio','En el domicilio','Trabajo en curso'][st];
+  return `<div class="top2"><button class="circle" data-act="drawer" aria-label="Menú">☰</button><strong>Trabajo en curso</strong><span class="earn">${money(j.price)}</span></div>
+  <div class="scroll pad" style="background:#f1f5f9">
+    <div class="card"><span class="badge">${catOf(j.cat).name}</span><h3 class="cardtitle">${esc(j.title)}</h3><p class="cardsub">📍 ${j.area} · Precio acordado ${money(j.price)}</p></div>
+    <div class="card"><div class="trow" style="margin:0 0 10px"><div class="who"><span class="av" style="background:#e2e8f0;color:#334155">${esc(who.slice(0,1))}</span><div><div class="nm">${esc(who)}</div><div class="sm">Te espera en ${j.area}</div></div></div></div>
+      <div class="row2"><button class="cta blue sm" style="position:relative" data-act="chat">💬 Chat${u?'<em class="badgedot">'+u+'</em>':''}</button><button class="cta soft sm" data-act="call">📞 Llamar</button></div></div>
+    <div class="card"><span class="lab">Progreso</span>${segs(st)}<div class="state" style="margin:0">Estado: <strong>${stTxt}</strong></div></div>
+    <button class="cta" data-act="stage" data-arg="${btn[0]}">${btn[1]}</button>
+    ${st<=1?'<button class="lnk center" data-act="cancelJob">Cancelar trabajo</button>':''}
+  </div>`;
+}
+function vTechDone(){
+  const j=S.job;
+  return `<div class="scroll pad rate" style="background:#f1f5f9"><div class="okc">✓</div><h2>Trabajo completado</h2><p class="sub">${esc(j.title)}</p>
+    <div class="card big"><div class="p">${money(j.price)}</div><div class="sm">Cobro registrado · ${j.origin==='mine'&&S.request?PAY[S.request.pay]:'Efectivo / Yape'}</div></div>
+    <div class="card"><div class="row"><span>Ganado hoy</span><b>${money(S.earnings.total)}</b></div><div class="row"><span>Trabajos hoy</span><b>${S.earnings.count}</b></div></div>
+    ${j.origin==='mine'&&!j.clientDone?'<p class="hint" style="margin:0 0 12px">El cliente aún no califica. Puedes verlo desde el modo Cliente.</p>':''}
+    <button class="cta" data-act="techFinish">Volver al radar</button></div>`;
+}
+
+/* ---------- overlays ---------- */
+function drawerHTML(){
+  const c=S.role==='client';
+  return `<div class="mwrap"><button class="scrim" data-act="closeOvl" aria-label="Cerrar menú"></button>
+  <div class="dpanel"><div class="dhead"><span class="av lg" style="background:${c?'#ecfccb':ME.bg};color:${c?'#3f6212':ME.fg}">${c?'TÚ':ME.ini}</span><div><b>${c?'Cliente':ME.name}</b><span>${c?'Cercado, Arequipa':'★ 4.9 · '+ME.jobs+' trabajos'}</span></div></div>
+    ${c?`<button class="ditem" data-act="modal" data-arg="history">Mis servicios (${S.history.length})</button><button class="ditem" data-act="swap">Cambiar a modo técnico</button>`
+       :`<button class="ditem" data-act="modal" data-arg="earn">Mis ganancias (${money(S.earnings.total)})</button><button class="ditem" data-act="swap">Cambiar a modo cliente</button>`}
+  </div></div>`;
+}
+function modalHTML(){
+  const m=S.ui.modal;let title='',body='';
+  if(m==='notifs'){title='Notificaciones';const l=S.log.filter(e=>e.who!=='t').slice(0,10);body=l.length?l.map(e=>`<div class="mitem"><span>${esc(e.msg)}</span><time>${e.t}</time></div>`).join(''):'<p class="cempty">Sin notificaciones por ahora.</p>'}
+  if(m==='history'){title='Mis servicios';body=S.history.length?S.history.map(h=>`<div class="mitem"><span><b>${esc(h.title)}</b><small>${esc(h.tech)} · ${'★'.repeat(h.stars)} · Hoy</small></span><b>${money(h.price+h.tip)}</b></div>`).join(''):'<p class="cempty">Aún no completas servicios. Pide uno y aparecerá aquí.</p>'}
+  if(m==='earn'){title='Mis ganancias';body=S.earnings.list.length?S.earnings.list.map(h=>`<div class="mitem"><span><b>${esc(h.title)}</b><small>Hoy</small></span><b>${money(h.price)}</b></div>`).join('')+`<div class="mitem"><span><b>Total de hoy</b></span><b>${money(S.earnings.total)}</b></div>`:'<p class="cempty">Aún no completas trabajos hoy.</p>'}
+  if(m==='safety'){title='Servicio protegido';const j=S.job;body=`<div class="safe"><div>Técnico verificado con DNI y antecedentes.</div><div>Tarifa acordada antes de empezar: <b>${j?money(j.price):''}</b>.</div><div>El pago se hace al finalizar el trabajo.</div></div>`}
+  return `<div class="mwrap bot"><button class="scrim" data-act="closeOvl" aria-label="Cerrar"></button><div class="msheet"><div class="mhead"><h3>${title}</h3><button class="mx" data-act="closeOvl" aria-label="Cerrar">✕</button></div>${body}</div></div>`;
+}
+function chatHTML(){
+  const j=S.job,v=S.role==='client'?'c':'t';
+  const other=v==='c'?j.tech.name:(j.origin==='mine'?'Cliente de OFICIO':j.client);
+  const quick=v==='c'?['¿Cuánto falta?','Estoy en casa','Gracias']:['Voy en camino','Ya llegué','Ya casi termino'];
+  const hint=(v==='c'&&j.byMe)?'Demo: Carlos responde desde el modo Técnico.':(v==='t'&&j.origin==='mine')?'Demo: el cliente responde desde el modo Cliente.':'';
+  return `<div class="chat"><div class="chead"><button class="circle" data-act="closeOvl" aria-label="Volver">←</button><div><b>${esc(other)}</b><small>${esc(j.title)}</small></div></div>
+    <div class="clist" id="chatList">${S.chat.length?S.chat.map(m=>`<div class="msg ${m.from===v?'me':'ot'}">${esc(m.text)}</div>`).join(''):'<p class="cempty">Escribe un mensaje para coordinar la visita.</p>'}${hint?`<p class="cempty">${hint}</p>`:''}</div>
+    <div class="cquick">${quick.map(q=>`<button data-act="quick" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <form class="cbar" id="chatForm"><input id="chatIn" autocomplete="off" placeholder="Escribe un mensaje" maxlength="200" aria-label="Mensaje"><button class="send" aria-label="Enviar">➤</button></form></div>`;
+}
+function callHTML(){
+  const j=S.job,v=S.role==='client',name=v?j.tech.name:(j.origin==='mine'?'Cliente de OFICIO':j.client);
+  const ini=v?j.tech.ini:name.slice(0,1);
+  return `<div class="mwrap bot"><button class="scrim" data-act="hang" aria-label="Colgar"></button><div class="callbox"><span class="av" style="background:#dbeafe;color:#1d4ed8;margin:0 auto 10px;display:grid">${esc(ini)}</span><b>${esc(name)}</b><span id="callTxt">Llamando…</span><button class="hang" data-act="hang">Colgar</button></div></div>`;
+}
+function renderOverlay(){
+  const ci=$('#chatIn'),val=ci?ci.value:'',had=ci&&document.activeElement===ci;
+  let h='';
+  if(S.ui.drawer)h+=drawerHTML();
+  if(S.ui.modal)h+=modalHTML();
+  if(S.ui.chat&&S.job){const v=S.role==='client'?'c':'t';S.seen[v]=S.chat.length;h+=chatHTML()}
+  if(S.ui.call&&S.job)h+=callHTML();
+  $('#ovl').innerHTML=h;
+  const ni=$('#chatIn');
+  if(ni){ni.value=val;if(had)ni.focus();const l=$('#chatList');if(l)l.scrollTop=l.scrollHeight}
+}
+
+/* ---------- render ---------- */
+const CV={home:vHome,offers:vOffers,track:vTrack,rate:vRate};
+const TV={radar:vRadar,bid:vBid,sent:vSent,job:vJob,techdone:vTechDone};
+function render(){
+  let key,html;
+  if(!S.role){key='role';html=vRole()}
+  else if(S.role==='client'){const s=clientScreen();key='c:'+s;html=CV[s]()}
+  else{const s=techScreen();key='t:'+s;html=TV[s]()}
+  const old=$('#app .scroll'),st=old&&S.lastKey===key?old.scrollTop:0;
+  const ae=document.activeElement,aid=ae&&ae.id&&$('#app').contains(ae)?ae.id:null;
+  const sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
+  $('#screen').classList.toggle('onb-mode',!S.role);
+  $('#app').innerHTML=html;
+  S.lastKey=key;
+  const sc=$('#app .scroll');if(sc&&st)sc.scrollTop=st;
+  if(aid){const n=document.getElementById(aid);if(n){n.focus();if(sel&&n.setSelectionRange){try{n.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
+  $('#rb-client').setAttribute('aria-pressed',String(S.role==='client'));
+  $('#rb-tech').setAttribute('aria-pressed',String(S.role==='tech'));
+  renderOverlay();renderLog();tick();
+}
+
+/* ---------- game logic ---------- */
+function setRole(r){S.role=r;S.ui.drawer=false;S.ui.modal=null;S.ui.chat=false;S.ui.call=null;render()}
+function titleOf(d){const t=d.trim().split(/[.\n]/)[0];return t.length>46?t.slice(0,44).trim()+'…':t}
+function showErr(m){const e=$('#err');if(e)e.textContent=m}
+function post(){
+  const d=S.draft;
+  if(d.desc.trim().length<8){showErr('Describe brevemente el problema (mínimo 8 caracteres).');return}
+  S.request={id:uid(),cat:d.cat,title:titleOf(d.desc),desc:d.desc.trim(),fare:d.fare,urgency:d.urgency,pay:d.pay,area:d.area,photo:d.photo,status:'searching'};
+  S.offers=[];S.extras=0;delete S.myOffers.req;
+  const rid=S.request.id;
+  SIM.forEach(s=>later(()=>simOffer(s,rid),s.delay));
+  log('Solicitud publicada · '+catOf(d.cat).name+' · '+money(d.fare),'both');
+  render();
+}
+function simOffer(s,rid){
+  if(!S.request||S.request.id!==rid||S.request.status!=='searching')return;
+  const price=r5(S.request.fare*(s.mult||1));
+  S.offers.push({id:s.id+uid(),name:s.name,ini:s.ini,rating:s.rating,jobs:s.jobs,eta:s.eta,price,note:s.note,bg:s.bg,fg:s.fg,exp:Date.now()+OFFER_MS,dur:OFFER_MS});
+  log(s.name+' ofertó '+money(price),'c');render();
+}
+function cancelReq(){
+  S.request=null;S.offers=[];
+  const mo=S.myOffers.req;if(mo)delete S.myOffers.req;
+  log('Cancelaste la solicitud','c');render();
+}
+function raise(){
+  const r=S.request;if(!r||r.status!=='searching')return;
+  r.fare+=10;log('Subiste tu tarifa a '+money(r.fare),'c');
+  if(S.extras<EXTRA.length){const e=EXTRA[S.extras++],rid=r.id;later(()=>simOffer({...e,mult:1},rid),2500)}
+  render();
+}
+function acceptOffer(id){
+  const o=S.offers.find(x=>x.id===id),r=S.request;if(!o||!r)return;
+  r.status='accepted';
+  const mo=S.myOffers.req;if(mo&&!o.byMe&&mo.status==='waiting')mo.status='lost';
+  const jid=uid();
+  S.job={id:jid,origin:'mine',byMe:!!o.byMe,stage:0,t1:null,title:r.title,cat:r.cat,price:o.price,area:AREAS[r.area],eta:o.eta,
+    tech:{name:o.name,ini:o.ini,rating:o.rating,jobs:o.jobs,bg:o.bg,fg:o.fg},clientDone:false,techDone:!o.byMe};
+  S.chat=[];S.seen={c:0,t:0};S.offers=[];
+  log('Aceptaste a '+o.name+' por '+money(o.price),'both');
+  if(!o.byMe){
+    later(()=>setStage(1,jid),2500);
+    later(()=>setStage(2,jid),2500+TRAVEL+300);
+    later(()=>setStage(3,jid),2500+TRAVEL+3300);
+    later(()=>setStage(4,jid),2500+TRAVEL+9300);
+  }
+  render();
+}
+function declineOffer(id){
+  const o=S.offers.find(x=>x.id===id);if(!o)return;
+  S.offers=S.offers.filter(x=>x.id!==id);
+  if(o.byMe&&S.myOffers.req)S.myOffers.req.status='declined';
+  log('Rechazaste la oferta de '+o.name,'c');render();
+}
+const STAGE_MSG=['','Técnico en camino','El técnico llegó a tu domicilio','Trabajo iniciado','Servicio finalizado'];
+function setStage(n,jid){
+  const j=S.job;if(!j||(jid&&j.id!==jid))return;
+  j.stage=n;if(n===1)j.t1=Date.now();
+  if(n===4){
+    if(j.byMe){S.earnings.total+=j.price;S.earnings.count++;S.earnings.list.unshift({title:j.title,price:j.price})}
+    else j.techDone=true;
+  }
+  log(STAGE_MSG[n],j.origin==='mine'?'both':'t');
+  render();
+}
+function cancelJob(){
+  if(!S.job)return;
+  const mine=S.job.origin==='mine';
+  S.job=null;S.chat=[];S.ui.chat=false;S.ui.call=null;
+  if(mine){S.request=null;S.offers=[];delete S.myOffers.req}
+  log('Servicio cancelado','both');render();
+}
+function rateSubmit(){
+  const j=S.job,r=S.rate;if(!j)return;
+  S.history.unshift({title:j.title,tech:j.tech.name,price:j.price,tip:r.tip,stars:r.stars});
+  j.clientDone=true;if(j.techDone)S.job=null;
+  S.request=null;S.offers=[];delete S.myOffers.req;
+  S.rate={stars:5,tip:0,tags:[]};S.chat=[];S.ui.chat=false;
+  log('Gracias por calificar tu servicio','c');render();
+}
+function openBid(id){
+  const j=findJob(id);if(!j)return;
+  S.t.jobId=id;
+  if(S.myOffers[id])S.t.screen='sent';
+  else{S.t.screen='bid';S.t.bid={price:r5(j.fare*.9),eta:20,dur:1,materials:catOf(j.cat).mat}}
+  render();
+}
+function sendBid(){
+  const b=S.t.bid,j=findJob(S.t.jobId);if(!j)return;
+  S.myOffers[j.id]={price:b.price,eta:b.eta,dur:b.dur,materials:b.materials,status:'waiting'};
+  S.t.screen='sent';
+  if(j.id==='req'){
+    S.offers=S.offers.filter(o=>o.id!=='me');
+    S.offers.push({id:'me',byMe:true,name:ME.name,ini:ME.ini,rating:ME.rating,jobs:ME.jobs,eta:b.eta,price:b.price,note:b.materials,bg:ME.bg,fg:ME.fg,exp:Date.now()+OFFER_MS,dur:OFFER_MS});
+    log('Enviaste tu oferta de '+money(b.price)+' como técnico','t');
+    log(ME.name+' ofertó '+money(b.price),'c');
+  }else{
+    log('Enviaste tu oferta de '+money(b.price),'t');
+    const id=j.id;later(()=>resolveSeed(id),3500);
+  }
+  render();
+}
+function resolveSeed(id){
+  const j=S.jobs.find(x=>x.id===id),mo=S.myOffers[id];
+  if(!j||!mo||mo.status!=='waiting'||S.job)return;
+  if(mo.price<=j.fare)acceptSeed(j,mo.price);
+  else if(mo.price<=j.fare*1.25){mo.status='counter';mo.counter=j.fare;log('El cliente propone '+money(j.fare),'t');render()}
+  else{mo.status='rejected';log('El cliente eligió otra oferta','t');render()}
+}
+function acceptSeed(j,price){
+  const mo=S.myOffers[j.id];
+  S.jobs=S.jobs.filter(x=>x.id!==j.id);delete S.myOffers[j.id];
+  S.job={id:uid(),origin:'seed',byMe:true,stage:0,t1:null,title:j.title,cat:j.cat,price,area:j.area,client:j.client,eta:mo?mo.eta:20,
+    tech:ME,clientDone:true,techDone:false};
+  S.chat=[];S.seen={c:0,t:0};S.t.screen='radar';
+  log(j.client+' aceptó tu oferta de '+money(price),'t');render();
+}
+function techReply(txt){
+  const j=S.job,l=txt.toLowerCase();
+  if(/falta|cu[aá]nto|llegas|demor/.test(l))return j.stage>=2?'Ya estoy en la puerta.':'Estoy a '+etaMin()+' min de tu casa.';
+  if(/gracias/.test(l))return 'A la orden. Hasta ahora.';
+  return j.stage>=2?'Perfecto, ya estoy aquí.':'Entendido, ya voy para allá.';
+}
+function clientReply(txt){
+  const l=txt.toLowerCase();
+  if(/llegu|puerta/.test(l))return 'Ya te abro, pasa por favor.';
+  if(/camino|voy/.test(l))return 'Perfecto, te espero en casa.';
+  if(/termin|listo/.test(l))return 'Muchas gracias, quedó excelente.';
+  return 'Ok, gracias por avisar.';
+}
+function chatSend(text){
+  text=String(text||'').trim();if(!text||!S.job)return;
+  const v=S.role==='client'?'c':'t',j=S.job;
+  S.chat.push({from:v,text});renderOverlay();
+  const reply=(from,fn)=>later(()=>{if(S.job!==j)return;S.chat.push({from,text:fn(text)});
+    if(!S.ui.chat)toast('Nuevo mensaje');renderOverlay();render()},1300);
+  if(v==='c'&&!j.byMe)reply('t',techReply);
+  if(v==='t'&&j.origin==='seed')reply('c',clientReply);
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  role:r=>setRole(r),
+  swap:()=>setRole(S.role==='client'?'tech':'client'),
+  drawer:()=>{S.ui.drawer=!S.ui.drawer;renderOverlay()},
+  closeOvl:()=>{S.ui.drawer=false;S.ui.modal=null;S.ui.chat=false;renderOverlay();render()},
+  modal:m=>{S.ui.drawer=false;S.ui.modal=m;renderOverlay()},
+  cat:id=>{const d=S.draft,c=catOf(id);if(!d.touched)d.desc=c.ph;if(!d.fareTouched)d.fare=c.fare;d.cat=id;render()},
+  area:()=>{S.draft.area=(S.draft.area+1)%AREAS.length;render()},
+  photo:()=>{S.draft.photo=!S.draft.photo;render()},
+  fare:n=>{const d=S.draft;d.fare=Math.min(500,Math.max(20,d.fare+Number(n)));d.fareTouched=true;render()},
+  urg:()=>{S.draft.urgency=(S.draft.urgency+1)%URG.length;render()},
+  pay:()=>{S.draft.pay=(S.draft.pay+1)%PAY.length;render()},
+  post,cancelReq,raise,
+  accept:id=>acceptOffer(id),decline:id=>declineOffer(id),
+  star:n=>{S.rate.stars=+n;render()},
+  tip:n=>{S.rate.tip=+n;render()},
+  tag:t=>{const a=S.rate.tags,i=a.indexOf(t);if(i<0)a.push(t);else a.splice(i,1);render()},
+  rateSubmit,cancelJob,
+  chat:()=>{S.ui.chat=true;S.ui.drawer=false;renderOverlay();render()},
+  call:()=>{S.ui.call={since:Date.now()};renderOverlay()},
+  hang:()=>{S.ui.call=null;renderOverlay()},
+  quick:t=>chatSend(t),
+  online:v=>{S.online=v==='1';log(S.online?'Ahora estás disponible':'Ahora estás ocupado','t');render()},
+  filter:()=>{S.filter=FILTERS[(FILTERS.indexOf(S.filter)+1)%FILTERS.length];render()},
+  bid:id=>openBid(id),
+  bidp:n=>{const b=S.t.bid;b.price=Math.max(10,b.price+Number(n));render()},
+  bidq:v=>{const j=findJob(S.t.jobId);S.t.bid.price=v==='comp'?r5(j.fare*.9):j.fare;render()},
+  eta:m=>{S.t.bid.eta=+m;render()},
+  dur:()=>{const b=S.t.bid;b.dur=(b.dur+1)%DUR.length;render()},
+  sendBid,
+  editBid:()=>{const mo=S.myOffers[S.t.jobId];S.t.bid={price:mo.price,eta:mo.eta,dur:mo.dur,materials:mo.materials};S.t.screen='bid';render()},
+  toRadar:()=>{S.t.screen='radar';render()},
+  counterYes:()=>{const j=S.jobs.find(x=>x.id===S.t.jobId),mo=S.myOffers[S.t.jobId];if(j&&mo)acceptSeed(j,mo.counter)},
+  counterNo:()=>{const mo=S.myOffers[S.t.jobId];if(mo)mo.status='rejected';log('Rechazaste la contraoferta','t');render()},
+  stage:n=>setStage(+n),
+  techFinish:()=>{const j=S.job;if(!j)return;j.techDone=true;if(j.clientDone||j.origin==='seed')S.job=null;S.t.screen='radar';render()}
+};
+const INP={
+  desc:v=>{const d=S.draft;d.desc=v;d.touched=v!==catOf(d.cat).ph;const e=$('#err');if(e)e.textContent=''},
+  mat:v=>{if(S.t.bid)S.t.bid.materials=v}
+};
+const scr=$('#screen');
+scr.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const f=ACT[el.dataset.act];if(f)f(el.dataset.arg,el);
+});
+scr.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(k&&INP[k])INP[k](e.target.value)});
+scr.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='chatForm'){const i=$('#chatIn');const v=i.value;i.value='';chatSend(v);const n=$('#chatIn');if(n)n.focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.ui.drawer||S.ui.modal||S.ui.chat||S.ui.call)){S.ui.drawer=false;S.ui.modal=null;S.ui.chat=false;S.ui.call=null;renderOverlay()}});
+document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>setRole(b.dataset.role)));
+$('#reset').addEventListener('click',()=>{timers.forEach(clearTimeout);timers=[];const r=S.role;S=fresh();S.role=r;render();toast('Demo reiniciada')});
+
+/* ---------- live ticker: offer timers, pin movement, call clock ---------- */
+function tick(){
+  const now=Date.now();
+  if(S.request&&S.request.status==='searching'&&S.offers.some(o=>o.exp<=now)){
+    const gone=S.offers.filter(o=>o.exp<=now);
+    S.offers=S.offers.filter(o=>o.exp>now);
+    gone.forEach(o=>{
+      if(o.byMe&&S.myOffers.req&&S.myOffers.req.status==='waiting'){S.myOffers.req.status='expired';log('Tu oferta venció','t')}
+      else log('La oferta de '+o.name+' venció','c');
+    });
+    render();return;
+  }
+  document.querySelectorAll('.tbar').forEach(el=>{el.style.width=Math.max(0,(+el.dataset.exp-now)/+el.dataset.dur*100)+'%'});
+  const tp=$('#tpin');
+  if(tp&&S.job&&S.job.origin==='mine'){
+    const p=prog(),q=pt(p);tp.style.left=q[0]+'%';tp.style.top=q[1]+'%';
+    const lb=$('#tlabel');if(lb)lb.textContent=first(S.job.tech.name)+' · '+(1.2*(1-p)).toFixed(1)+' km';
+    const et=$('#etaTxt');if(et)et.textContent=etaMin()+' min';
+  }
+  const c=$('#callTxt');
+  if(c&&S.ui.call){const s=Math.floor((now-S.ui.call.since)/1000);c.textContent=s<2?'Llamando…':'En llamada · '+String(Math.floor((s-2)/60)).padStart(2,'0')+':'+String((s-2)%60).padStart(2,'0')}
+}
+setInterval(tick,200);
+render();
+</script>
+
+</body></html>
